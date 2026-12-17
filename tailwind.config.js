@@ -2,8 +2,14 @@
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
+  // hover: utilities apply only on devices that can really hover, so effects don't stick after a tap.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
+      // `touch:` styles apply only on touch screens (phones, tablets), leaving mouse layouts untouched.
+      screens: {
+        touch: { raw: '(pointer: coarse)' },
+      },
       colors: {
         ink: {
           DEFAULT: '#171717',

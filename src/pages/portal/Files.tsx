@@ -51,13 +51,14 @@ export function Files() {
       ) : (
         <ul className="divide-y divide-line">
           {files.map((f) => (
-            <li key={f.id} className="flex flex-wrap items-center gap-4 px-6 py-4 sm:flex-nowrap">
+            <li key={f.id} className="flex items-center gap-3 px-5 py-4 sm:gap-4 sm:px-6">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent ring-1 ring-inset ring-blue-100">
                 <FileText className="h-5 w-5" strokeWidth={1.75} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-ink">{f.name}</p>
-                <p className="truncate text-xs text-ink-muted">
+                {/* Phones: names wrap so they stay readable; wider screens: one line. */}
+                <p className="break-words text-sm font-medium text-ink sm:truncate">{f.name}</p>
+                <p className="text-xs text-ink-muted sm:truncate">
                   {(f.project_id && projectName.get(f.project_id)) || 'General'} · {formatBytes(f.size_bytes)} · Shared{' '}
                   {formatDate(f.uploaded_at)}
                 </p>
@@ -66,10 +67,11 @@ export function Files() {
                 type="button"
                 onClick={() => download(f)}
                 disabled={busyId === f.id}
-                className="btn-secondary px-4 py-2 text-xs disabled:opacity-60"
+                aria-label={`Download ${f.name}`}
+                className="btn-secondary h-10 w-10 shrink-0 p-0 text-xs disabled:opacity-60 sm:h-auto sm:w-auto sm:px-4 sm:py-2"
               >
-                {busyId === f.id ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-                Download
+                {busyId === f.id ? <LoaderCircle className="h-4 w-4 animate-spin sm:h-3.5 sm:w-3.5" /> : <Download className="h-4 w-4 sm:h-3.5 sm:w-3.5" />}
+                <span className="hidden sm:inline">Download</span>
               </button>
             </li>
           ))}

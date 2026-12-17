@@ -59,10 +59,10 @@ export function Footer() {
           {/* Navigation */}
           <div className="md:col-span-3 md:col-start-7">
             <p className="eyebrow">Navigate</p>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-5 space-y-3 touch:mt-3 touch:space-y-0">
               {NAV.map((n) => (
                 <li key={n.path}>
-                  <button onClick={() => navigate(n.path)} className="link-underline text-sm text-ink-soft">
+                  <button onClick={() => navigate(n.path)} className="link-underline text-sm text-ink-soft touch:py-2.5">
                     {n.label}
                   </button>
                 </li>
@@ -73,10 +73,10 @@ export function Footer() {
           {/* Services */}
           <div className="md:col-span-3">
             <p className="eyebrow">Services</p>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-5 space-y-3 touch:mt-3 touch:space-y-0">
               {SERVICES.map((s) => (
                 <li key={s.label}>
-                  <button onClick={() => navigate(s.path)} className="link-underline text-left text-sm text-ink-soft">
+                  <button onClick={() => navigate(s.path)} className="link-underline text-left text-sm text-ink-soft touch:py-2.5">
                     {s.label}
                   </button>
                 </li>
@@ -92,7 +92,7 @@ export function Footer() {
           <button
             type="button"
             onClick={() => navigate(CONTACT_SUPPORT_PATH)}
-            className="group inline-flex items-center gap-2 text-sm text-ink-soft transition-colors hover:text-accent"
+            className="touch-target group inline-flex items-center gap-2 text-sm text-ink-soft transition-colors hover:text-accent"
           >
             <LifeBuoy className="h-4 w-4" />
             Contact &amp; Support

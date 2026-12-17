@@ -22,6 +22,10 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
+  /* Stop iOS enlarging text in landscape, and the grey flash on tap (buttons have their own pressed state). */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -171,8 +175,11 @@ select:focus-visible {
     content: '';
     @apply absolute left-0 -bottom-0.5 h-px w-full origin-right scale-x-0 bg-ink transition-transform duration-300 ease-out;
   }
-  .link-underline:hover::after {
-    @apply origin-left scale-x-100 bg-accent;
+  /* Hover effects only where a real pointer can hover, so they don't stick after a tap on touch screens. */
+  @media (hover: hover) and (pointer: fine) {
+    .link-underline:hover::after {
+      @apply origin-left scale-x-100 bg-accent;
+    }
   }
 
   /* Primary: ink pill that blooms into the brand gradient, with a light sweep */
@@ -199,17 +206,19 @@ select:focus-visible {
     transform: translateX(-120%);
     transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .btn-primary:hover::before {
-    opacity: 1;
-  }
-  .btn-primary:hover::after {
-    transform: translateX(120%);
-  }
   .btn-primary svg {
     @apply transition-transform duration-300;
   }
-  .btn-primary:hover svg {
-    transform: translate(2px, -2px);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover::before {
+      opacity: 1;
+    }
+    .btn-primary:hover::after {
+      transform: translateX(120%);
+    }
+    .btn-primary:hover svg {
+      transform: translate(2px, -2px);
+    }
   }
 
   .btn-secondary {
@@ -218,8 +227,10 @@ select:focus-visible {
   .btn-secondary svg {
     @apply transition-transform duration-300;
   }
-  .btn-secondary:hover svg {
-    transform: translateX(3px);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-secondary:hover svg {
+      transform: translateX(3px);
+    }
   }
 
   /* Light button for dark surfaces */
@@ -229,8 +240,10 @@ select:focus-visible {
   .btn-light svg {
     @apply transition-transform duration-300;
   }
-  .btn-light:hover svg {
-    transform: translate(2px, -2px);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-light:hover svg {
+      transform: translate(2px, -2px);
+    }
   }
 
   .btn-ghost {
@@ -418,9 +431,11 @@ select:focus-visible {
     -webkit-mask-composite: xor;
     mask-composite: exclude;
   }
-  .spotlight:hover::before,
-  .spotlight:hover::after {
-    opacity: 1;
+  @media (hover: hover) and (pointer: fine) {
+    .spotlight:hover::before,
+    .spotlight:hover::after {
+      opacity: 1;
+    }
   }
   .spotlight-dark::before {
     background: radial-gradient(
@@ -430,11 +445,47 @@ select:focus-visible {
     );
   }
 
-  .pause-on-hover:hover {
-    animation-play-state: paused;
+  @media (hover: hover) and (pointer: fine) {
+    .pause-on-hover:hover {
+      animation-play-state: paused;
+    }
+    .pause-on-hover:hover * {
+      animation-play-state: paused;
+    }
   }
-  .pause-on-hover:hover * {
-    animation-play-state: paused;
+
+  /*
+   * Small text links (e.g. "View all"): on touch screens, an invisible hit area extends
+   * the tappable region to about 44px tall without changing the layout.
+   */
+  @media (pointer: coarse) {
+    .touch-target {
+      position: relative;
+    }
+    .touch-target::before {
+      content: '';
+      position: absolute;
+      inset: -12px -8px;
+    }
+  }
+
+  /* Horizontally scrolling tab rows (see useTabScroller): fade the side that has more tabs. */
+  .tab-scroller {
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    --fade-start: 0px;
+    --fade-end: 0px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  }
+  .tab-scroller::-webkit-scrollbar {
+    display: none;
+  }
+  .tab-scroller[data-fade-start] {
+    --fade-start: 28px;
+  }
+  .tab-scroller[data-fade-end] {
+    --fade-end: 28px;
   }
 }
 

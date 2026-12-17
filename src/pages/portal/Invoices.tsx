@@ -78,7 +78,7 @@ export function Invoices() {
           <button
             type="button"
             onClick={() => navigate('/portal/support')}
-            className="group inline-flex items-center gap-1 text-xs font-medium text-ink-muted transition-colors hover:text-accent"
+            className="touch-target group inline-flex items-center gap-1 text-xs font-medium text-ink-muted transition-colors hover:text-accent"
           >
             Question about an invoice?
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

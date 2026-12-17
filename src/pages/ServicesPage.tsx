@@ -6,6 +6,7 @@ import { CTASection } from '@/components/CTASection';
 import { SERVICE_CATEGORIES } from '@/lib/content';
 import { HUES, glowStyle } from '@/lib/hues';
 import { navigate } from '@/lib/router';
+import { useTabScroller } from '@/lib/useTabScroller';
 
 function useActiveSection(ids: string[]) {
   const [active, setActive] = useState(ids[0]);
@@ -32,6 +33,7 @@ const IDS = SERVICE_CATEGORIES.map((c) => c.id);
 
 export function ServicesPage() {
   const active = useActiveSection(IDS);
+  const tabRow = useTabScroller<HTMLDivElement>(active);
 
   return (
     <>
@@ -54,7 +56,7 @@ export function ServicesPage() {
       {/* Sticky discipline switcher */}
       <div className="sticky top-16 z-30 border-b border-line bg-paper/80 backdrop-blur-xl lg:top-[72px]">
         <div className="container-edge">
-          <div className="-mx-2 flex gap-1 overflow-x-auto py-3 [scrollbar-width:none]">
+          <div ref={tabRow} className="tab-scroller -mx-2 flex gap-1 overflow-x-auto py-3">
             {SERVICE_CATEGORIES.map((cat) => {
               const Icon = cat.icon;
               const h = HUES[cat.hue];
@@ -62,8 +64,11 @@ export function ServicesPage() {
               return (
                 <button
                   key={cat.id}
+                  type="button"
                   onClick={() => navigate('/services#' + cat.id)}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm transition-all duration-300 ${
+                  aria-current={on ? 'true' : undefined}
+                  data-active={on || undefined}
+                  className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm transition-all duration-300 ${
                     on ? 'bg-ink text-paper shadow-[0_8px_20px_-10px_rgba(23,23,23,0.5)]' : 'text-ink-muted hover:bg-ink/[0.04] hover:text-ink'
                   }`}
                 >
@@ -105,7 +110,7 @@ export function ServicesPage() {
                         <Reveal delay={1}>
                           <button
                             onClick={() => navigate('/start-project')}
-                            className="group mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-accent"
+                            className="touch-target group mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-accent"
                           >
                             Discuss this service
                             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

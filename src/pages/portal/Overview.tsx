@@ -12,7 +12,7 @@ function ViewAll({ path, label = 'View all' }: { path: string; label?: string })
     <button
       type="button"
       onClick={() => navigate(path)}
-      className="group inline-flex items-center gap-1 text-xs font-medium text-ink-muted transition-colors hover:text-accent"
+      className="touch-target group inline-flex items-center gap-1 text-xs font-medium text-ink-muted transition-colors hover:text-accent"
     >
       {label}
       <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -93,10 +93,12 @@ export function Overview() {
                 return (
                   <li key={m.id} className="flex items-center justify-between gap-4 px-6 py-4">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink">{m.title}</p>
+                      <p className="line-clamp-2 text-sm font-medium text-ink">{m.title}</p>
                       <p className="truncate text-xs text-ink-muted">{m.project}</p>
                     </div>
-                    <DueText {...due} />
+                    <span className="shrink-0 whitespace-nowrap">
+                      <DueText {...due} />
+                    </span>
                   </li>
                 );
               })}
@@ -143,7 +145,7 @@ export function Overview() {
                   return (
                     <li key={r.id} className="flex items-center justify-between gap-3 px-6 py-4">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-ink">{r.subject}</p>
+                        <p className="line-clamp-2 text-sm font-medium text-ink">{r.subject}</p>
                         <p className="text-xs text-ink-muted">{relativeTime(r.created_at)}</p>
                       </div>
                       <Badge tone={s.tone}>{s.label}</Badge>

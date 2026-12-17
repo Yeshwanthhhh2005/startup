@@ -96,7 +96,7 @@ export function Support() {
                       type="button"
                       onClick={() => update('topic', label)}
                       aria-pressed={active}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-all duration-300 ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-all duration-300 touch:py-2.5 ${
                         active
                           ? 'border-transparent bg-ink text-paper'
                           : 'border-line-strong bg-paper text-ink-soft hover:border-ink hover:text-ink'

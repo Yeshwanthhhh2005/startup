@@ -18,6 +18,7 @@ import { getPortalBackend } from '@/lib/portal/backend';
 import { PortalContext, usePortal } from '@/lib/portal/auth';
 import { useAuthState } from '@/lib/portal/useAuthState';
 import { setSessionHint } from '@/lib/portal/sessionHint';
+import { useTabScroller } from '@/lib/useTabScroller';
 import type { PortalSection } from '@/lib/portal/types';
 import { CenteredSpinner, Notice, PreviewBanner, Unavailable } from '@/pages/portal/notices';
 import { Overview } from '@/pages/portal/Overview';
@@ -79,6 +80,7 @@ function Shell({ section }: { section: PortalSection }) {
   const { user, signOut } = usePortal();
   const [signingOut, setSigningOut] = useState(false);
   const firstName = (user.fullName || user.email).split(/[\s@]/)[0];
+  const tabRow = useTabScroller<HTMLElement>(section);
 
   return (
     <>
@@ -124,7 +126,7 @@ function Shell({ section }: { section: PortalSection }) {
       {/* Section tabs */}
       <div className="sticky top-16 z-30 border-b border-line bg-paper/80 backdrop-blur-xl lg:top-[72px]">
         <div className="container-edge">
-          <nav aria-label="Client portal" className="-mx-2 flex gap-1 overflow-x-auto py-3 [scrollbar-width:none]">
+          <nav ref={tabRow} aria-label="Client portal" className="tab-scroller -mx-2 flex gap-1 overflow-x-auto py-3">
             {SECTIONS.map(({ id, label, icon: Icon, path }) => {
               const on = id === section;
               return (
@@ -133,7 +135,8 @@ function Shell({ section }: { section: PortalSection }) {
                   type="button"
                   onClick={() => navigate(path)}
                   aria-current={on ? 'page' : undefined}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm transition-all duration-300 ${
+                  data-active={on || undefined}
+                  className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm transition-all duration-300 ${
                     on
                       ? 'bg-ink text-paper shadow-[0_8px_20px_-10px_rgba(23,23,23,0.5)]'
                       : 'text-ink-muted hover:bg-ink/[0.04] hover:text-ink'
@@ -184,7 +187,7 @@ function AccountReady({ name, email, onSignOut }: { name: string | null; email: 
       <button
         type="button"
         onClick={onSignOut}
-        className="mt-6 inline-flex items-center gap-1.5 text-sm text-ink-muted transition-colors hover:text-ink"
+        className="touch-target mt-6 inline-flex items-center gap-1.5 text-sm text-ink-muted transition-colors hover:text-ink"
       >
         <LogOut className="h-4 w-4" />
         Log out
