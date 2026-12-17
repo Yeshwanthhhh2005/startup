@@ -40,6 +40,37 @@ export function Field({
   );
 }
 
+/**
+ * Spam trap. Hidden from people (off-screen, skipped by keyboard and screen readers, no autofill);
+ * bots that fill in every field reveal themselves, and the API quietly discards their submission.
+ */
+export function Honeypot({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+      <label>
+        Website
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </label>
+    </div>
+  );
+}
+
+/** Shown above the submit button when sending fails. */
+export function FormError({ message }: { message: string }) {
+  return (
+    <div role="alert" className="animate-fade-up rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+      {message}
+    </div>
+  );
+}
+
 export function Select({
   value,
   onChange,

@@ -10,7 +10,8 @@ import {
 import { Reveal } from '@/components/Reveal';
 import { PageHero } from '@/components/PageHero';
 import { Aurora } from '@/components/Aurora';
-import { Field, Select } from '@/components/FormFields';
+import { Field, FormError, Honeypot, Select } from '@/components/FormFields';
+import { submitProjectInquiry } from '@/lib/api';
 import { inputClass } from '@/lib/formStyles';
 import { SERVICE_CATEGORIES } from '@/lib/content';
 import { navigate } from '@/lib/router';
@@ -70,6 +71,8 @@ export function StartProjectPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState('');
 
   function update<K extends keyof FormData>(key: K, value: FormData[K]) {
     setData((d) => ({ ...d, [key]: value }));
@@ -89,26 +92,42 @@ export function StartProjectPage() {
     return e;
   }
 
-  function onSubmit(ev: React.FormEvent) {
+  function scrollToFirstError() {
+    // After React renders the error state.
+    window.requestAnimationFrame(() =>
+      document.querySelector('[data-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    );
+  }
+
+  async function onSubmit(ev: React.FormEvent) {
     ev.preventDefault();
+    if (submitting) return;
     const e = validate();
     setErrors(e);
+    setSendError(null);
     if (Object.keys(e).length > 0) {
-      const first = document.querySelector('[data-invalid="true"]');
-      first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      scrollToFirstError();
       return;
     }
     setSubmitting(true);
-    // Frontend-only: simulate a graceful submission.
-    setTimeout(() => {
-      setSubmitting(false);
+    const result = await submitProjectInquiry(data, honeypot);
+    setSubmitting(false);
+    if (result.ok) {
       setSubmitted(true);
-    }, 700);
+      return;
+    }
+    if (result.fieldErrors && Object.keys(result.fieldErrors).length > 0) {
+      setErrors(result.fieldErrors as Errors);
+      scrollToFirstError();
+    } else {
+      setSendError(result.message);
+    }
   }
 
   function reset() {
     setData(EMPTY);
     setErrors({});
+    setSendError(null);
     setSubmitted(false);
   }
 
@@ -286,6 +305,9 @@ export function StartProjectPage() {
                           data-invalid={!!errors.description}
                         />
                       </Field>
+
+                      <Honeypot value={honeypot} onChange={setHoneypot} />
+                      {sendError && <FormError message={sendError} />}
 
                       <div className="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
                         <p className="flex items-center gap-2 text-2xs uppercase tracking-[0.16em] text-ink-faint">

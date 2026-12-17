@@ -10,6 +10,12 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    // Forms post to /api; in development that is the Python API (`npm run api`, port 8000).
+    proxy: {
+      '/api': 'http://127.0.0.1:8000',
+    },
+  },
   optimizeDeps: {
     exclude: ['lucide-react'],
   },

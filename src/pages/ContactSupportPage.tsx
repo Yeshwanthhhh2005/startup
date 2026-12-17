@@ -18,7 +18,8 @@ import { Reveal } from '@/components/Reveal';
 import { PageHero } from '@/components/PageHero';
 import { SectionHeading } from '@/components/SectionHeading';
 import { Aurora } from '@/components/Aurora';
-import { Field } from '@/components/FormFields';
+import { Field, FormError, Honeypot } from '@/components/FormFields';
+import { submitSupportMessage } from '@/lib/api';
 import { inputClass } from '@/lib/formStyles';
 import { navigate } from '@/lib/router';
 import { HUES, glowStyle } from '@/lib/hues';
@@ -65,7 +66,7 @@ export function ContactSupportPage() {
           <button
             type="button"
             onClick={() => navigate('/about')}
-            className="group mt-10 inline-flex items-center gap-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+            className="touch-target group mt-10 inline-flex items-center gap-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
             Back to About
@@ -149,7 +150,7 @@ function ContactDetails() {
                 {CONTACT_EMAIL}
               </a>
               <div className="mt-auto flex flex-wrap gap-2 pt-6">
-                <a href={`mailto:${CONTACT_EMAIL}`} className="btn-primary px-4 py-2 text-xs">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="btn-primary px-4 py-2 text-xs touch:py-2.5">
                   Email us
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
@@ -157,7 +158,7 @@ function ContactDetails() {
                   type="button"
                   onClick={copyEmail}
                   aria-label="Copy email address"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-xs font-medium text-ink-soft transition-all hover:border-ink hover:text-ink"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2 text-xs font-medium text-ink-soft touch:py-2.5 transition-all hover:border-ink hover:text-ink"
                 >
                   {copied ? (
                     <>
@@ -233,6 +234,8 @@ function SupportForm() {
   const [errors, setErrors] = useState<SupportErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState('');
 
   function update<K extends keyof SupportData>(key: K, value: SupportData[K]) {
     setData((d) => ({ ...d, [key]: value }));
@@ -250,25 +253,41 @@ function SupportForm() {
     return e;
   }
 
-  function onSubmit(ev: React.FormEvent) {
+  function scrollToFirstError() {
+    window.requestAnimationFrame(() =>
+      document.querySelector('#support [data-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    );
+  }
+
+  async function onSubmit(ev: React.FormEvent) {
     ev.preventDefault();
+    if (submitting) return;
     const e = validate();
     setErrors(e);
+    setSendError(null);
     if (Object.keys(e).length > 0) {
-      document.querySelector('#support [data-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      scrollToFirstError();
       return;
     }
     setSubmitting(true);
-    // Frontend-only: simulate a graceful submission.
-    window.setTimeout(() => {
-      setSubmitting(false);
+    const result = await submitSupportMessage(data, honeypot);
+    setSubmitting(false);
+    if (result.ok) {
       setSubmitted(true);
-    }, 700);
+      return;
+    }
+    if (result.fieldErrors && Object.keys(result.fieldErrors).length > 0) {
+      setErrors(result.fieldErrors as SupportErrors);
+      scrollToFirstError();
+    } else {
+      setSendError(result.message);
+    }
   }
 
   function reset() {
     setData(EMPTY);
     setErrors({});
+    setSendError(null);
     setSubmitted(false);
   }
 
@@ -416,6 +435,9 @@ function SupportForm() {
                         data-invalid={!!errors.message}
                       />
                     </Field>
+
+                    <Honeypot value={honeypot} onChange={setHoneypot} />
+                    {sendError && <FormError message={sendError} />}
 
                     <div className="flex justify-end border-t border-line pt-6">
                       <button

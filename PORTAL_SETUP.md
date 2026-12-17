@@ -96,6 +96,11 @@ Manage everything in the **Table Editor**. Clients see changes immediately.
 | Invoice PDFs | Storage → `client-files` | Upload like a file and put its path in the invoice's `pdf_path`. |
 | Support requests | `support_requests` | Clients create these. Change `status` to `in_progress` or `resolved` as you work on them. |
 
+## Website forms
+
+The "Start a Project" and "Contact & Support" forms are handled by the Python API in `backend/`.
+See [backend/README.md](backend/README.md) to save them to Supabase and have them emailed to you.
+
 ## Hosting note
 
 The site uses addresses like `/portal/projects`. Configure your host to serve

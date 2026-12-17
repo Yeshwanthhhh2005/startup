@@ -22,3 +22,9 @@ dist-ssr
 *.sw?
 .env
 .vercel
+
+# Python API
+.venv
+__pycache__/
+*.pyc
+.pytest_cache
